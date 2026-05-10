@@ -1,0 +1,45 @@
+services:
+
+  api:
+    build: ./api
+    container_name: fastapi_api
+    restart: always
+    depends_on:
+      - postgres
+      - redis
+
+  worker:
+    build: ./worker
+    container_name: celery_worker
+    restart: always
+    depends_on:
+      - redis
+
+  nginx:
+    image: nginx:latest
+    container_name: nginx_proxy
+    restart: always
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - api
+
+  postgres:
+    image: postgres:15
+    container_name: postgres_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: appdb
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:latest
+    container_name: redis_server
+    restart: always
+    ports:
+      - "6379:6379"
